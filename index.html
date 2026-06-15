@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ant Adventures — Live Plan Checklist</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; background: #F4F6F4; color: #2b2b2b; line-height: 1.5; padding: 0 0 40px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header { background: #1B5E20; color: #fff; padding: 20px 26px; }
+  header h1 { font-size: 19px; font-weight: 600; }
+  header p { font-size: 12.5px; color: #A5D6A7; margin-top: 3px; }
+  .bar-wrap { display: flex; align-items: center; gap: 14px; padding: 14px 26px; background: #166219; color: #fff; flex-wrap: wrap; }
+  .bar { flex: 1; min-width: 200px; height: 14px; background: #0e4711; border-radius: 20px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: #7CC47F; width: 0; transition: width .4s; }
+  .bar-txt { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .who { font-size: 12.5px; }
+  .who button { font-family: inherit; font-size: 12px; padding: 5px 12px; margin-left: 6px; border-radius: 6px; border: 1px solid #4C8C63; background: #2E7D52; color: #fff; cursor: pointer; }
+  .who button.active { background: #fff; color: #1B5E20; border-color: #fff; }
+  .conn { font-size: 11.5px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .conn.live { background: #C8E6C9; color: #1B5E20; }
+  .conn.local { background: #FFE0B2; color: #8a5000; }
+
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); overflow: hidden; margin: 22px; }
+  .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 16px 22px 8px; }
+  .priority-title { color: #E8472A; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  col.c-chk { width: 42px; } col.c-no { width: 42px; } col.c-task { width: 21%; }
+  col.c-cont { width: auto; } col.c-dep { width: 104px; } col.c-pic { width: 58px; }
+  col.c-dl { width: 76px; } col.c-by { width: 104px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #888; font-weight: 600; padding: 10px 10px; border-bottom: 1px solid #E4E8E4; }
+  td { padding: 10px 10px; font-size: 13px; border-bottom: 1px solid #EFF1EF; vertical-align: top; word-wrap: break-word; }
+  td.no { color: #aaa; font-size: 12px; text-align: center; }
+  td.chk { text-align: center; }
+  td.task { font-weight: 500; }
+  td.content { font-size: 12px; color: #555; line-height: 1.45; }
+  input[type=checkbox] { width: 19px; height: 19px; cursor: pointer; accent-color: #2E7D52; }
+  tr.done td.task { text-decoration: line-through; color: #9aa39a; }
+  tr.done td.content { color: #b3b8b3; }
+  tr.done { background: #F2F9F2; }
+  .dept-row td { background: #F0F4F0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; padding: 9px 10px; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+  .pic-Tai { background:#E8F5E9; color:#2E7D52; } .pic-Phuc { background:#E3F2FD; color:#1565C0; } .pic-Both { background:#EDE7F6; color:#4527A0; }
+  .dl { font-size: 12.5px; font-weight: 600; color: #2E7D52; white-space: nowrap; } .dl.none { color:#c8c8c8; font-weight:400; }
+  .prio td { background: #FFF6F3; } .prio.done td { background: #F2F9F2; }
+  .flag { display:inline-block; background:#E8472A; color:#fff; font-size:9px; font-weight:700; padding:2px 6px; border-radius:4px; margin-bottom:3px; }
+  .flag-1 { background:#B71C1C; }
+  .by { font-size: 11px; color: #2E7D52; font-weight: 600; } .by small { color:#9aa39a; font-weight:400; display:block; }
+  footer { text-align: center; font-size: 12px; color: #9aa39a; font-style: italic; padding: 8px 22px 0; }
+  .setup { margin: 0 22px; font-size: 12px; color: #777; background: #FFFDF0; border: 1px solid #F0E6B8; border-radius: 8px; padding: 10px 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>The Ant Adventures — Live Plan Checklist</h1>
+  <p>Tick a task when it's done. With shared sync on, both Tai &amp; Phuc see updates live.</p>
+</header>
+<div class="bar-wrap">
+  <span class="bar-txt" id="progress-txt">0 / 35 done</span>
+  <div class="bar"><span id="bar"></span></div>
+  <span class="who">I am: <button id="me-Tai">Tai</button><button id="me-Phuc">Phuc</button></span>
+  <span class="conn local" id="conn">Local preview</span>
+</div>
+
+<div class="card">
+  <div class="section-title priority-title">★ Priorities — do first</div>
+  <table>
+    <colgroup><col class="c-chk"><col class="c-no"><col class="c-task"><col class="c-cont"><col class="c-dep"><col class="c-pic"><col class="c-dl"><col class="c-by"></colgroup>
+    <thead><tr><th>✓</th><th>No</th><th>Task</th><th>Content</th><th>Dept</th><th>PIC</th><th>Deadline</th><th>Done by</th></tr></thead>
+    <tbody id="prio-body"></tbody>
+  </table>
+  <div class="section-title" style="color:#2E7D52;">All tasks by department</div>
+  <table>
+    <colgroup><col class="c-chk"><col class="c-no"><col class="c-task"><col class="c-cont"><col class="c-dep"><col class="c-pic"><col class="c-dl"><col class="c-by"></colgroup>
+    <thead><tr><th>✓</th><th>No</th><th>Task</th><th>Content</th><th>Dept</th><th>PIC</th><th>Deadline</th><th>Done by</th></tr></thead>
+    <tbody id="dept-body"></tbody>
+  </table>
+</div>
+
+<div class="setup">
+  <b>To turn on shared real-time sync (free):</b> create a Firebase Realtime Database, then paste its config into the <code>firebaseConfig</code> block near the top of this file's script and re-publish. Until then it runs as a local preview (saves in this browser only). Ask Lucas for the step-by-step.
+</div>
+<footer>The Ant Adventures · Intelligence Desk — prepared by Lucas</footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ================== PASTE YOUR FIREBASE CONFIG HERE ==================
+   Leave databaseURL empty ("") to run as a local preview.
+   Fill it in (from your Firebase project) to enable shared live sync. */
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: ""
+};
+/* ==================================================================== */
+
+const DEPT = { Quotes:"#2E7D52", Sales:"#C62828", Booking:"#00796B", Ops:"#1565C0", Team:"#E65100", Finance:"#4527A0", Marketing:"#BF360C", Wayflo:"#AD1457", Investors:"#283593", Others:"#616161" };
+const ORDER = ["Quotes","Sales","Booking","Ops","Team","Finance","Marketing","Wayflo","Investors","Others"];
+
+const TASKS = [
+  {no:1, dep:"Sales", pic:"Both", dl:"30 Dec", prio:true, task:"Confirm & break down 2026 revenue target", content:"Break down the $30k–$50k target by month/quarter. New angles, channels, B2B, referral."},
+  {no:2, dep:"Finance", pic:"Both", dl:"20 Jun", prio:true, task:"Cashflow & finance review", content:"Review cashflow and overall company finances."},
+  {no:3, dep:"Marketing", pic:"Both", dl:"17 Jul", prio:true, task:"Launch website ASAP", content:"Get the website launched as soon as possible."},
+  {no:4, dep:"Ops", pic:"Phuc", dl:"20 Jun", prio:true, task:"Company name change & charter capital", content:"Both sign. Charter capital 500M VND/person — deposit real funds before filing."},
+  {no:5, dep:"Ops", pic:"Phuc", dl:"30 Jun", prio:true, task:"Travel license deposit (ký quỹ)", content:"250M VND deposit for the travel business license. Coordinate timing with Tai."},
+  {no:6, dep:"Finance", pic:"Both", dl:"25 Jun", prio:true, task:"Open company bank accounts", content:"VND, USD, OnePay. Both sign. After the business license update."},
+  {no:7, dep:"Quotes", pic:"Phuc", dl:"30 Jun", task:"Monthly tour plan Aug–Dec", content:"Programs month by month, price, confirm with Tai. Suppliers; Tran's quotes first."},
+  {no:8, dep:"Quotes", pic:"Phuc", dl:"30 Jun", task:"Charu Project — Cycling in Saigon", content:"Saigon cycling for expats. Phuc to finalize full Charu tour list for all 2026 (Jul–Dec)."},
+  {no:9, dep:"Quotes", pic:"Tai", dl:"25 Jun", task:"Charu — Mekong Delta 3D2N", content:"Mekong Delta 3-day / 2-night tour for Charu."},
+  {no:10, dep:"Quotes", pic:"Tai", dl:"30 Jun", task:"Finalize tour products for Tran", content:"Finalize the product list so Tran can start pricing."},
+  {no:11, dep:"Quotes", pic:"Tai", dl:"25 Jun", task:"Tony Neggo — follow up", content:"Follow up on the quote."},
+  {no:12, dep:"Quotes", pic:"Tai", dl:"25 Jun", task:"BNW Travel — follow up", content:"Follow up on the quote."},
+  {no:13, dep:"Quotes", pic:"Tai", dl:"25 Jun", task:"Brian (20 guests) — follow up", content:"030526_TADTP_Brian — 20 guests. Follow up on the quote."},
+  {no:14, dep:"Sales", pic:"Phuc", dl:"25 Jun", task:"Geekup & monthly travel workshop", content:"Geekup + partners to co-host presentations (tourism, guiding, first aid). Consistent 2026 plan."},
+  {no:15, dep:"Sales", pic:"Tai", dl:"25 Jun", task:"Make Your Asia (B2B) — pricing", content:"Make Your Asia B2B — work on pricing."},
+  {no:16, dep:"Sales", pic:"Tai", dl:"25 Jun", task:"B2B partners — Singapore & Australia", content:"Search target companies in Singapore & Australia and email to collaborate."},
+  {no:17, dep:"Booking", pic:"Tai", dl:"25 Jun", task:"Andrew McFarland — book services", content:"Booking confirmed — book all services for Andrew McFarland's tour."},
+  {no:18, dep:"Ops", pic:"Both", dl:"30 Jun", task:"Review & sign off runnable tour list", content:"Confirm which tours are ready to run (N/C/S). Sign off together."},
+  {no:19, dep:"Ops", pic:"Both", dl:"30 Jun", task:"Company address at Ms. Hồng's", content:"Register HQ at Ms. Hồng's. ~1M VND/month; case by case top up. Update license."},
+  {no:20, dep:"Ops", pic:"Both", dl:"30 Jun", task:"Set up e-invoice", content:"Company e-invoice (hóa đơn điện tử). After the business license is finished."},
+  {no:21, dep:"Ops", pic:"Both", dl:"30 Jun", task:"Get digital signature (Chữ Ký Số)", content:"Company digital signature token. After the business license is finished."},
+  {no:22, dep:"Ops", pic:"Tai", dl:"25 Jun", task:"TourWell — input data & test", content:"Input data into TourWell and test it."},
+  {no:23, dep:"Team", pic:"Both", dl:"1 Aug", task:"Recruit Hao", content:"Start early August. Base 1.2M VND + bonus. Align terms before the offer."},
+  {no:24, dep:"Team", pic:"Phuc", dl:"5 Jun", task:"Claude Desktop — self-study", content:"Download, sign in with phucvo@theantadventures.com. Self-study; Tai supports later."},
+  {no:25, dep:"Team", pic:"Tai", dl:"25 Jun", task:"Recruit 2 sales staff (Long Xuyên)", content:"Hire 2 sales staff to work in Long Xuyên."},
+  {no:26, dep:"Finance", pic:"Phuc", dl:"20 Jun", task:"Finance input — expenses & finalize", content:"Enter all costs into the tracker. Finalize the model with Tai before the investor meeting."},
+  {no:27, dep:"Finance", pic:"Both", dl:"16 Jun", task:"May salary — Hao & Ms. Tho", content:"Confirm and pay May salary for Hao and Ms. Tho. Both agree figures first."},
+  {no:28, dep:"Finance", pic:"Tai", dl:"25 Jun", task:"July inspection — enough funds?", content:"Check ahead of the July inspection — do we have enough funds?"},
+  {no:29, dep:"Marketing", pic:"Phuc", dl:"30 Jun", task:"Gather & finalize website photos", content:"Curate photos for destinations + products. Hand off to Tai for the rebuild."},
+  {no:30, dep:"Marketing", pic:"Phuc", dl:"25 Jun", task:"Facebook Fanpage refresh & schedule", content:"Refresh direction. Daily/monthly/yearly post schedule. Active & on brand."},
+  {no:31, dep:"Marketing", pic:"Phuc", dl:"25 Jun", task:"Instagram — setup & management", content:"Account, content, reels, stories. Coordinate with Tai on campaigns."},
+  {no:32, dep:"Wayflo", pic:"Tai", dl:"30 Dec", task:"Wayflo CRM — phases with Teacher Tan", content:"Build in phases with Teacher Tan & team. Launch end Dec 2026; sell to other tour cos from 1 Apr 2027."},
+  {no:33, dep:"Investors", pic:"Both", dl:"30 Jun", task:"Investor plan — finalize with Phuc", content:"Prepare content, finalize with Phuc, set up launch meeting, share with anh Sang & chị Thuy. Target 1B each."},
+  {no:34, dep:"Others", pic:"Tai", dl:"25 Jun", task:"Rebuild business plan", content:"Business plan covering The Ant Adventures + Wayflo CRM only."},
+  {no:35, dep:"Others", pic:"Tai", dl:"25 Jun", task:"Thở Cà Phê — SEPARATE plan", content:"Tai's separate venture — own budget, kept apart from TAA. Tai works on it himself."}
+];
+
+const LKEY = "ant-checklist-v1";
+let state = JSON.parse(localStorage.getItem(LKEY) || "{}");
+let me = localStorage.getItem("ant-me") || "Tai";
+let db = null, live = false;
+
+function rowHTML(t){
+  const c = DEPT[t.dep] || "#666";
+  const st = state[t.no] || {};
+  const doneCls = st.done ? " done" : "";
+  const prioCls = t.prio ? " prio" : "";
+  const flag = t.prio ? (t.no===1 ? '<span class="flag flag-1">#1 PRIORITY</span><br>' : '<span class="flag">PRIORITY</span><br>') : "";
+  const dl = t.dl ? `<span class="dl">${t.dl}</span>` : `<span class="dl none">—</span>`;
+  const by = st.done ? `<span class="by">✓ ${st.by||""}<small>${st.at||""}</small></span>` : "";
+  return `<tr class="${prioCls}${doneCls}" data-no="${t.no}">
+    <td class="chk"><input type="checkbox" data-no="${t.no}" ${st.done?"checked":""}></td>
+    <td class="no">${t.no}</td>
+    <td class="task">${flag}${t.task}</td>
+    <td class="content">${t.content}</td>
+    <td><span style="color:${c};font-weight:600;font-size:12px">${t.dep}</span></td>
+    <td><span class="pill pic-${t.pic}">${t.pic}</span></td>
+    <td>${dl}</td>
+    <td>${by}</td>
+  </tr>`;
+}
+
+function render(){
+  document.getElementById("prio-body").innerHTML = TASKS.filter(t=>t.prio).map(rowHTML).join("");
+  let html = "";
+  ORDER.forEach(dep=>{
+    const items = TASKS.filter(t=>!t.prio && t.dep===dep);
+    if(!items.length) return;
+    const c = DEPT[dep];
+    html += `<tr class="dept-row"><td colspan="8" style="color:${c}">${dep}</td></tr>`;
+    html += items.map(rowHTML).join("");
+  });
+  document.getElementById("dept-body").innerHTML = html;
+  bind(); updateProgress();
+}
+
+function updateProgress(){
+  const done = TASKS.filter(t=> (state[t.no]||{}).done ).length;
+  const pct = Math.round(done/TASKS.length*100);
+  document.getElementById("bar").style.width = pct + "%";
+  document.getElementById("progress-txt").textContent = `${done} / ${TASKS.length} done · ${pct}%`;
+}
+
+function stamp(){ const d=new Date(); return d.toLocaleDateString(undefined,{day:"2-digit",month:"short"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}); }
+
+function setTask(no, done){
+  const rec = done ? { done:true, by:me, at:stamp() } : { done:false };
+  state[no] = rec;
+  if(live && db){ db.ref("antPlan/"+no).set(rec); }
+  else { localStorage.setItem(LKEY, JSON.stringify(state)); render(); }
+}
+
+function bind(){
+  document.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener("change", ()=> setTask(cb.dataset.no, cb.checked));
+  });
+}
+
+function setMe(name){
+  me = name; localStorage.setItem("ant-me", name);
+  document.getElementById("me-Tai").classList.toggle("active", name==="Tai");
+  document.getElementById("me-Phuc").classList.toggle("active", name==="Phuc");
+}
+document.getElementById("me-Tai").addEventListener("click", ()=>setMe("Tai"));
+document.getElementById("me-Phuc").addEventListener("click", ()=>setMe("Phuc"));
+setMe(me);
+
+if(firebaseConfig.databaseURL){
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database(); live = true;
+    document.getElementById("conn").className = "conn live";
+    document.getElementById("conn").textContent = "Live · synced";
+    db.ref("antPlan").on("value", snap=>{
+      state = snap.val() || {};
+      render();
+    });
+  } catch(e){ live=false; render(); }
+} else {
+  render();
+}
+</script>
+</body>
+</html>
